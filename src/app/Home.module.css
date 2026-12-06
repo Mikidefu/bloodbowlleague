@@ -1321,3 +1321,16 @@
     animation: none;
   }
 }
+
+/* Schermi molto stretti (320 px): logo Trivium e "presents" devono stare nella riga */
+@media (max-width: 360px) {
+  .triviumLogo {
+    height: 22px;
+  }
+
+  .presentsText {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    padding-left: 0.5rem;
+  }
+}
