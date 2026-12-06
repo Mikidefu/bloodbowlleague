@@ -10,9 +10,9 @@ const { POST } = await import('./route');
 
 const TEAMS = ['ta', 'tb', 'tc', 'td', 'te', 'tf'];
 
-const generate = async (start_round: number) => {
+const generate = async (start_round: number, fixed?: unknown) => {
     const res = await POST(new Request('http://localhost/api/schedule/generate', {
-        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ start_round }),
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ start_round, fixed }),
     }));
     return { status: res.status, json: await res.json() };
 };
@@ -38,10 +38,23 @@ before(async () => {
 after(() => closeTestDb(db));
 
 describe('POST /api/schedule/generate', () => {
-    test('dalla giornata 2 completa il girone tenendo la giornata 1 fatta a mano', async () => {
-        const res = await generate(2);
+    test('matchup fissato non valido: rifiuta senza scrivere nulla', async () => {
+        const res = await generate(2, [{ home_team_id: 'ta', away_team_id: 'tb', round: 3 }]);
+        assert.equal(res.status, 400);
+        assert.match(res.json.error, /already in the calendar/);
+        assert.equal((await leagueMatches()).length, 3);
+    });
+
+    test('dalla giornata 2 con un matchup fissato in giornata 5', async () => {
+        const res = await generate(2, [{ home_team_id: 'tf', away_team_id: 'ta', round: 5 }]);
         assert.equal(res.status, 200, JSON.stringify(res.json));
-        assert.equal(res.json.matches_created, 12);
+        assert.equal(res.json.fixed, 1);
+        assert.equal(res.json.matches_created, 12, 'la fissata più le 11 generate');
+        const pinned = (await leagueMatches()).find(m => pairKey(m.home, m.away) === pairKey('ta', 'tf'));
+        assert.deepEqual(pinned, { home: 'tf', away: 'ta', round: 5 });
+    });
+
+    test('il girone è completo: giornata 1 fatta a mano tenuta, nessun doppione', async () => {
         const all = await leagueMatches();
         const pairs = all.map(m => pairKey(m.home, m.away));
         assert.equal(new Set(pairs).size, 15, 'tutti contro tutti, nessun doppione');
@@ -59,9 +72,9 @@ describe('POST /api/schedule/generate', () => {
         assert.equal((await leagueMatches()).length, 15);
     });
 
-    test('giornate già occupate: rifiuta', async () => {
+    test('giornate successive già piene: niente da aggiungere', async () => {
         const res = await generate(3);
         assert.equal(res.status, 409);
-        assert.match(res.json.error, /already exist in round/);
+        assert.match(res.json.error, /nothing to generate/);
     });
 });

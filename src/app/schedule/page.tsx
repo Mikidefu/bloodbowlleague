@@ -57,6 +57,9 @@ export default function SchedulePage() {
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [generateStartRound, setGenerateStartRound] = useState(1);
   const [isGenerating, setIsGenerating] = useState(false);
+  // Matchup da mettere in una giornata precisa: il resto del calendario si genera intorno
+  const [fixedMatchups, setFixedMatchups] = useState<{ home_team_id: string; away_team_id: string; round: number }[]>([]);
+  const [fixedDraft, setFixedDraft] = useState({ home_team_id: '', away_team_id: '', round: 1 });
 
   // --- STATI PER FILTRO E PAGINAZIONE ---
   const [selectedTeamFilter, setSelectedTeamFilter] = useState('');
@@ -155,10 +158,11 @@ export default function SchedulePage() {
       const res = await fetch('/api/schedule/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ start_round: generateStartRound })
+        body: JSON.stringify({ start_round: generateStartRound, fixed: fixedMatchups })
       });
       if (res.ok) {
         setShowGenerateModal(false);
+        setFixedMatchups([]);
         fetchData();
       } else {
         alert(await errorMessage(res, "Failed to generate schedule"));
@@ -172,6 +176,27 @@ export default function SchedulePage() {
 
   // --- PLAYOFF (Final Four) ---
   const leagueMatches = matches.filter(m => isLeagueMatch(m.match_type));
+
+  const teamName = (id: string) => teams.find(t => t.id === id)?.name ?? '?';
+  // Problema del matchup in preparazione (null = si può aggiungere)
+  const fixedDraftProblem = (() => {
+    const { home_team_id: home, away_team_id: away, round } = fixedDraft;
+    if (!home || !away) return null;
+    if (home === away) return 'Pick two different teams.';
+    if (round < generateStartRound) return `Round must be ${generateStartRound} or later.`;
+    const sameRound = fixedMatchups.filter(f => f.round === round).flatMap(f => [f.home_team_id, f.away_team_id]);
+    if (sameRound.includes(home) || sameRound.includes(away)) return `A team already plays in round ${round}.`;
+    const pair = (a: string, b: string) => [a, b].sort().join('|');
+    const scheduled = [...fixedMatchups, ...leagueMatches].some(m => pair(m.home_team_id, m.away_team_id) === pair(home, away));
+    if (scheduled) return 'These teams already meet in the calendar.';
+    return null;
+  })();
+  const addFixedMatchup = () => {
+    if (!fixedDraft.home_team_id || !fixedDraft.away_team_id || fixedDraftProblem) return;
+    setFixedMatchups([...fixedMatchups, fixedDraft].sort((a, b) => a.round - b.round));
+    setFixedDraft({ home_team_id: '', away_team_id: '', round: fixedDraft.round });
+  };
+
   const semifinals = matches.filter(m => isSemifinal(m.match_type));
   const finals = matches.filter(m => isFinal(m.match_type));
   const canStartPlayoffs = leagueMatches.length > 0 && leagueMatches.every(m => m.is_played)
@@ -391,7 +416,9 @@ export default function SchedulePage() {
                   )}
                   <button type="button" className="btn btn-slate" onClick={() => {
                     // Proponi la prima giornata dopo l'ultima di campionato già in calendario
-                    setGenerateStartRound(leagueMatches.reduce((max, m) => Math.max(max, Number(m.round) || 0), 0) + 1);
+                    const firstFree = leagueMatches.reduce((max, m) => Math.max(max, Number(m.round) || 0), 0) + 1;
+                    setGenerateStartRound(firstFree);
+                    setFixedDraft(d => ({ ...d, round: Math.max(d.round, firstFree) }));
                     setShowGenerateModal(true);
                   }}>
                     <Settings size={20} /> {isMobile ? 'GENERATE' : 'AUTO-GENERATE'}
@@ -435,7 +462,7 @@ export default function SchedulePage() {
         {/* AUTO-GENERATE MODAL */}
         {showGenerateModal && (
             <div className={styles.modalOverlay}>
-              <div className={`card ${styles.modal}`} role="dialog" aria-modal="true" aria-labelledby="generate-title">
+              <div className={`card ${styles.modal} ${styles.modalWide}`} role="dialog" aria-modal="true" aria-labelledby="generate-title">
                 <h2 id="generate-title" className="title-slab">Generate Schedule</h2>
                 <p className={styles.modalText}>Round-Robin schedule for all active teams. Matchups already in the calendar are kept: only the missing ones are generated.</p>
 
@@ -450,6 +477,57 @@ export default function SchedulePage() {
                       className={styles.fieldInput}
                   />
                 </div>
+
+                {/* Matchup fissati: restano nella giornata scelta, il resto si genera intorno */}
+                <fieldset className={styles.fixedBox}>
+                  <legend className={styles.fieldLabel}>FIXED MATCHUPS (OPTIONAL)</legend>
+                  <p className={styles.fixedHint}>Put two teams in a specific round. Matches you already added by hand from the start round on are kept too.</p>
+
+                  {fixedMatchups.length > 0 && (
+                      <ul className={styles.fixedList}>
+                        {fixedMatchups.map((f, i) => (
+                            <li key={`${f.round}-${f.home_team_id}-${f.away_team_id}`} className={styles.fixedItem}>
+                              <span className={styles.fixedRound}>R{f.round}</span>
+                              <span className={styles.fixedTeams}>{teamName(f.home_team_id)} <b>vs</b> {teamName(f.away_team_id)}</span>
+                              <button
+                                  type="button"
+                                  className={`btn btn-slate ${styles.fixedRemove}`}
+                                  aria-label={`Remove ${teamName(f.home_team_id)} vs ${teamName(f.away_team_id)}`}
+                                  onClick={() => setFixedMatchups(fixedMatchups.filter((_, j) => j !== i))}
+                              >✕</button>
+                            </li>
+                        ))}
+                      </ul>
+                  )}
+
+                  <div className={styles.fixedForm}>
+                    <div className={`${styles.field} ${styles.fixedRoundField}`}>
+                      <label htmlFor="fixed-round" className={styles.fieldLabel}>ROUND</label>
+                      <input id="fixed-round" type="number" min={generateStartRound} value={fixedDraft.round}
+                             onChange={e => setFixedDraft({ ...fixedDraft, round: parseInt(e.target.value) || generateStartRound })}
+                             className={styles.fieldInput} />
+                    </div>
+                    <div className={styles.field}>
+                      <label htmlFor="fixed-home" className={styles.fieldLabel}>HOME</label>
+                      <select id="fixed-home" value={fixedDraft.home_team_id} onChange={e => setFixedDraft({ ...fixedDraft, home_team_id: e.target.value })} className={styles.fieldInput}>
+                        <option value="">Team...</option>
+                        {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                      </select>
+                    </div>
+                    <div className={styles.field}>
+                      <label htmlFor="fixed-away" className={styles.fieldLabel}>AWAY</label>
+                      <select id="fixed-away" value={fixedDraft.away_team_id} onChange={e => setFixedDraft({ ...fixedDraft, away_team_id: e.target.value })} className={styles.fieldInput}>
+                        <option value="">Team...</option>
+                        {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                      </select>
+                    </div>
+                    <button type="button" className={`btn btn-slate ${styles.fixedAdd}`} onClick={addFixedMatchup}
+                            disabled={!fixedDraft.home_team_id || !fixedDraft.away_team_id || !!fixedDraftProblem}>
+                      ADD
+                    </button>
+                  </div>
+                  {fixedDraftProblem && <p className={styles.noteDanger} role="alert">{fixedDraftProblem}</p>}
+                </fieldset>
 
                 <div className={styles.modalActions}>
                   <button type="button" className={`btn ${styles.cancelBtn}`} onClick={() => setShowGenerateModal(false)}>CANCEL</button>
