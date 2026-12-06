@@ -389,7 +389,11 @@ export default function SchedulePage() {
                         <Trophy size={20} /> {isGenerating ? t.schedule.generating : canStartPlayoffs ? t.schedule.startFinalFour : t.schedule.generateFinals}
                       </button>
                   )}
-                  <button type="button" className="btn btn-slate" onClick={() => setShowGenerateModal(true)}>
+                  <button type="button" className="btn btn-slate" onClick={() => {
+                    // Proponi la prima giornata dopo l'ultima di campionato già in calendario
+                    setGenerateStartRound(leagueMatches.reduce((max, m) => Math.max(max, Number(m.round) || 0), 0) + 1);
+                    setShowGenerateModal(true);
+                  }}>
                     <Settings size={20} /> {isMobile ? 'GENERATE' : 'AUTO-GENERATE'}
                   </button>
                   <button type="button" className="btn" onClick={() => setShowAddMatch(true)}>
@@ -433,7 +437,7 @@ export default function SchedulePage() {
             <div className={styles.modalOverlay}>
               <div className={`card ${styles.modal}`} role="dialog" aria-modal="true" aria-labelledby="generate-title">
                 <h2 id="generate-title" className="title-slab">Generate Schedule</h2>
-                <p className={styles.modalText}>Round-Robin schedule for all active teams.</p>
+                <p className={styles.modalText}>Round-Robin schedule for all active teams. Matchups already in the calendar are kept: only the missing ones are generated.</p>
 
                 <div className={styles.field}>
                   <label htmlFor="generate-start-round" className={styles.fieldLabel}>START FROM ROUND</label>
