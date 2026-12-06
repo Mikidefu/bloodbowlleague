@@ -807,6 +807,86 @@
   font-size: 1rem;
 }
 
+/* Matchup fissati nella finestra di generazione */
+.fixedBox {
+  margin: 0.75rem 0 0.5rem;
+  padding: 0.75rem 0.9rem 0.9rem;
+  background: var(--bb-paper);
+  border: 2px dashed var(--bb-tan-dark);
+}
+
+.fixedBox legend {
+  padding: 0 0.35rem;
+}
+
+.fixedHint {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--bb-ink-soft);
+}
+
+.fixedList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.fixedItem {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.fixedRound {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--bb-blood-700);
+}
+
+.fixedTeams {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fixedRemove {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.fixedForm {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.fixedRoundField {
+  flex: 0 0 5rem;
+}
+
+.fixedAdd {
+  flex: none;
+  min-height: 46px;
+  margin-bottom: 0.25rem;
+}
+
+@media (max-width: 600px) {
+  .fixedForm {
+    flex-wrap: wrap;
+  }
+
+  .fixedForm > .field:not(.fixedRoundField) {
+    flex: 1 1 40%;
+  }
+}
+
 .modalActions {
   display: flex;
   gap: 0.75rem;

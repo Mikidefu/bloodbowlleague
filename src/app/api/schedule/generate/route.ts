@@ -3,7 +3,7 @@ import db from '@/lib/db';
 import crypto from 'crypto';
 import { LEAGUE_MATCH_TYPES, MATCH_TYPES, sqlIn } from '@/lib/matchTypes';
 import { getActiveSeason, seasonReadOnly } from '@/lib/seasons';
-import { completeRoundRobin } from '@/lib/roundRobin';
+import { completeRoundRobin, fixedMatchProblem } from '@/lib/roundRobin';
 
 // Genera il girone all'italiana della stagione attiva, tra le squadre iscritte
 export async function POST(request: Request) {
@@ -34,30 +34,30 @@ export async function POST(request: Request) {
             args: [season.id]
         });
 
-        // 1. Non generare sopra giornate di campionato già presenti
-        const occupiedRounds = [...new Set(existingLeague.map(m => Number(m.round)).filter(r => r >= startRound))].sort((a, b) => a - b);
-        if (occupiedRounds.length > 0) {
-            return NextResponse.json({
-                error: `League matches already exist in round(s) ${occupiedRounds.join(', ')}. Delete those rounds or choose a later start round.`
-            }, { status: 409 });
-        }
-
-        // 2. Completa il girone partendo dagli accoppiamenti già in calendario (giornate precedenti,
-        //    generate o inserite a mano): si generano solo le partite mancanti, senza doppioni
         const teamIds = teams.map(t => String(t.id));
-        const result = completeRoundRobin(
-            teamIds,
-            existingLeague.map(m => ({ home: String(m.home_team_id), away: String(m.away_team_id), round: Number(m.round) })),
-            startRound
-        );
-        if (!result.ok) {
+        const existing = existingLeague.map(m => ({ home: String(m.home_team_id), away: String(m.away_team_id), round: Number(m.round) }));
+
+        // 1. Matchup fissati a mano nella finestra di generazione: restano nella giornata scelta.
+        //    Le partite di campionato già in calendario dalla giornata di partenza in poi valgono allo stesso modo.
+        const rawFixed: unknown[] = Array.isArray(body.fixed) ? body.fixed : [];
+        const fixed = rawFixed.map(f => {
+            const m = (f ?? {}) as Record<string, unknown>;
+            return { home: String(m.home_team_id ?? ''), away: String(m.away_team_id ?? ''), round: Number(m.round) };
+        });
+        const problem = fixedMatchProblem(teamIds, existing, fixed, startRound);
+        if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+
+        // 2. Completa il girone partendo dagli accoppiamenti già in calendario (generati o inseriti
+        //    a mano) e da quelli fissati: si generano solo le partite mancanti, senza doppioni
+        const result = completeRoundRobin(teamIds, existing, startRound, fixed);
+        if (!result.ok || result.fixtures.length + fixed.length === 0) {
             return NextResponse.json({
-                error: result.reason === 'complete'
+                error: result.ok || result.reason === 'complete'
                     ? `Every team in ${season.name} has already been scheduled against every other team: nothing to generate.`
-                    : `Could not fit the remaining fixtures into a valid schedule. Add the remaining matches manually.`
+                    : `Could not fit the remaining fixtures around the matches already set. Move or remove a fixed matchup, or add the remaining matches manually.`
             }, { status: 409 });
         }
-        const fixtures = result.fixtures;
+        const fixtures = [...fixed, ...result.fixtures];
 
         if (fixtures.length > 0) {
             await db.batch(fixtures.map(f => ({
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
             })), 'write');
         }
 
-        return NextResponse.json({ success: true, matches_created: fixtures.length });
+        return NextResponse.json({ success: true, matches_created: fixtures.length, fixed: fixed.length });
     } catch (error) {
         console.error('Error generating schedule:', error);
         return NextResponse.json({ error: 'Failed to generate schedule' }, { status: 500 });
