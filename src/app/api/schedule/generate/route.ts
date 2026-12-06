@@ -3,8 +3,7 @@ import db from '@/lib/db';
 import crypto from 'crypto';
 import { LEAGUE_MATCH_TYPES, MATCH_TYPES, sqlIn } from '@/lib/matchTypes';
 import { getActiveSeason, seasonReadOnly } from '@/lib/seasons';
-
-const pairKey = (a: string, b: string) => [a, b].sort().join('|');
+import { completeRoundRobin } from '@/lib/roundRobin';
 
 // Genera il girone all'italiana della stagione attiva, tra le squadre iscritte
 export async function POST(request: Request) {
@@ -28,7 +27,6 @@ export async function POST(request: Request) {
         if (teams.length < 2) {
             return NextResponse.json({ error: `Not enough teams in ${season.name} to generate a schedule` }, { status: 400 });
         }
-        const teamNames = new Map(teams.map(t => [String(t.id), String(t.name)]));
 
         const { rows: existingLeague } = await db.execute({
             sql: `SELECT home_team_id, away_team_id, round FROM matches
@@ -44,56 +42,22 @@ export async function POST(request: Request) {
             }, { status: 409 });
         }
 
+        // 2. Completa il girone partendo dagli accoppiamenti già in calendario (giornate precedenti,
+        //    generate o inserite a mano): si generano solo le partite mancanti, senza doppioni
         const teamIds = teams.map(t => String(t.id));
-
-        // Se i team sono dispari, aggiungiamo un "BYE" fittizio per far riposare una squadra a turno
-        if (teamIds.length % 2 !== 0) {
-            teamIds.push('BYE');
-        }
-
-        const numTeams = teamIds.length;
-        const numRounds = numTeams - 1;
-        const half = numTeams / 2;
-
-        const fixtures: { home: string; away: string; round: number }[] = [];
-
-        // Algoritmo Standard di Berger per i gironi all'italiana
-        for (let round = 0; round < numRounds; round++) {
-            const currentRoundNumber = round + 1;
-
-            // Genera il calendario in memoria, ma lo salva SOLO se il round è >= a quello richiesto
-            if (currentRoundNumber >= startRound) {
-                for (let i = 0; i < half; i++) {
-                    const home = teamIds[i];
-                    const away = teamIds[numTeams - 1 - i];
-
-                    // Ignoriamo le partite contro il "BYE" (squadra che riposa)
-                    if (home !== 'BYE' && away !== 'BYE') {
-                        // Alterniamo chi gioca in casa e fuori per bilanciare
-                        const isEvenRound = round % 2 === 0;
-                        fixtures.push({
-                            home: isEvenRound ? home : away,
-                            away: isEvenRound ? away : home,
-                            round: currentRoundNumber,
-                        });
-                    }
-                }
-            }
-
-            // Rotazione array per il prossimo round (fissando il primo elemento)
-            teamIds.splice(1, 0, teamIds.pop() as string);
-        }
-
-        // 2. Se generando "da metà" un accoppiamento è già stato giocato, il tabellone non combacia
-        //    (es. squadre aggiunte o rimosse nel frattempo): meglio fermarsi che creare doppioni
-        const existingPairs = new Set(existingLeague.map(m => pairKey(String(m.home_team_id), String(m.away_team_id))));
-        const duplicates = fixtures.filter(f => existingPairs.has(pairKey(f.home, f.away)));
-        if (duplicates.length > 0) {
-            const example = duplicates[0];
+        const result = completeRoundRobin(
+            teamIds,
+            existingLeague.map(m => ({ home: String(m.home_team_id), away: String(m.away_team_id), round: Number(m.round) })),
+            startRound
+        );
+        if (!result.ok) {
             return NextResponse.json({
-                error: `${duplicates.length} generated fixture(s) already exist in the league (e.g. ${teamNames.get(example.home)} vs ${teamNames.get(example.away)}). The teams changed since the first rounds were created: add the remaining matches manually.`
+                error: result.reason === 'complete'
+                    ? `Every team in ${season.name} has already been scheduled against every other team: nothing to generate.`
+                    : `Could not fit the remaining fixtures into a valid schedule. Add the remaining matches manually.`
             }, { status: 409 });
         }
+        const fixtures = result.fixtures;
 
         if (fixtures.length > 0) {
             await db.batch(fixtures.map(f => ({
