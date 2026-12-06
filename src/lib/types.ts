@@ -255,6 +255,8 @@ export type PlayerLeader = {
   total_cas?: number;
   total_mvp?: number;
   total_spp?: number;
+  total_cmp?: number;
+  total_int?: number;
 };
 
 // GET /api/seasons

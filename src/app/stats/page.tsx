@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { Skull, Star, Trophy, Target } from 'lucide-react';
+import { Hand, Send, Skull, Star, Trophy, Target } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import PageHeader from '@/components/brand/PageHeader';
 import SectionTitle from '@/components/brand/SectionTitle';
@@ -18,15 +18,19 @@ type PlayerStatsBoard = {
     killers: PlayerLeader[];
     mvps: PlayerLeader[];
     spp: PlayerLeader[];
+    passers?: PlayerLeader[];
+    interceptors?: PlayerLeader[];
 };
 
-type SortKey = 'td' | 'cas' | 'mvp' | 'spp';
+type SortKey = 'td' | 'cas' | 'mvp' | 'spp' | 'cmp' | 'int';
 
 const STAT_COLUMNS: { key: SortKey; label: string; value: (p: PlayerLeader) => number }[] = [
     { key: 'td', label: 'TD', value: p => p.total_td ?? 0 },
     { key: 'cas', label: 'CAS', value: p => p.total_cas ?? 0 },
     { key: 'mvp', label: 'MVP', value: p => p.total_mvp ?? 0 },
     { key: 'spp', label: 'SPP', value: p => p.total_spp ?? 0 },
+    { key: 'cmp', label: 'CMP', value: p => p.total_cmp ?? 0 },
+    { key: 'int', label: 'INT', value: p => p.total_int ?? 0 },
 ];
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -185,7 +189,7 @@ export default function StatsPage() {
         <div className={styles.page}>
             <PageHeader title={t.stats.title} kicker={selectedSeason?.name} icon={<Target size={44} />} tone="slate" />
 
-            {!stats || (!stats.scorers.length && !stats.killers.length) ? (
+            {!stats || ![stats.scorers, stats.killers, stats.mvps, stats.spp, stats.passers ?? [], stats.interceptors ?? []].some(list => list.length) ? (
                 <div className={`card ${styles.emptyCard}`}>
                     <p className={styles.emptyText}>{t.stats.noStats}</p>
                 </div>
@@ -206,6 +210,14 @@ export default function StatsPage() {
                     {renderBoard({
                         players: stats.spp, sortKey: 'spp', title: t.stats.topExperience, icon: <Star size={30} />,
                         index: '04', code: 'Star player points', ghost: 'Legends', tone: 'dark', flip: true,
+                    })}
+                    {renderBoard({
+                        players: stats.passers ?? [], sortKey: 'cmp', title: t.stats.topPassers, icon: <Send size={30} />,
+                        index: '05', code: 'Completions', ghost: 'Passers', tone: 'light',
+                    })}
+                    {renderBoard({
+                        players: stats.interceptors ?? [], sortKey: 'int', title: t.stats.topInterceptors, icon: <Hand size={30} />,
+                        index: '06', code: 'Interceptions', ghost: 'Thieves', tone: 'dark', flip: true,
                     })}
                 </div>
             )}

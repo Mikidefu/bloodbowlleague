@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     });
 
     // Eseguiamo tutte le query simultaneamente per abbattere i tempi di caricamento
-    const [teamStandings, scorersRes, killersRes, mvpsRes, sppRes, totalsRes] = await Promise.all([
+    const [teamStandings, scorersRes, killersRes, mvpsRes, sppRes, passersRes, interceptorsRes, totalsRes] = await Promise.all([
       // 1. Team Standings (solo partite di campionato)
       computeStandings(season.id),
       // 2-5. Top Scorers (TD), Top Killers (CAS), Most MVPs, Most SPP
@@ -35,6 +35,9 @@ export async function GET(request: Request) {
       leaders('casualties', 'total_cas'),
       leaders('mvp', 'total_mvp'),
       leaders('spp_earned', 'total_spp'),
+      // Migliori passatori (passaggi completati) e intercettatori
+      leaders('completions', 'total_cmp'),
+      leaders('interceptions', 'total_int'),
       // 6. Totali della stagione (partite giocate di qualsiasi tipo, tranne le Non classificate che non contano)
       db.execute({
         sql: `
@@ -59,7 +62,9 @@ export async function GET(request: Request) {
         scorers: scorersRes.rows,
         killers: killersRes.rows,
         mvps: mvpsRes.rows,
-        spp: sppRes.rows
+        spp: sppRes.rows,
+        passers: passersRes.rows,
+        interceptors: interceptorsRes.rows
       }
     });
 
