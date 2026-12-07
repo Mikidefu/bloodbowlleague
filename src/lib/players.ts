@@ -131,6 +131,9 @@ export function toPlayer(row: PlayerRow, extras: PlayerExtras = {}): Player {
     is_captain: flag(row.is_captain),
     hatreds: text(row.hatreds),
     lasting_injuries: count(extras.lasting_injuries),
+    photo_url: text(row.photo_url),
+    photo_cutout_url: text(row.photo_cutout_url),
+    photo_terrain: text(row.photo_terrain),
   };
 }
 

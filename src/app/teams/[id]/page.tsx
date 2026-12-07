@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import CoachPicker, { coachChoicePayload, emptyCoachChoice, isCoachChoiceComplete } from '@/components/CoachPicker';
-import { ShieldAlert, Trash2, Plus, Edit2, Save, X, Skull, ArrowUpCircle, Dices } from 'lucide-react';
+import { ShieldAlert, Trash2, Plus, Edit2, Save, X, Skull, ArrowUpCircle, Dices, Camera } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { fill } from '@/lib/i18n/translations';
 import { useConfirm } from '@/components/ConfirmDialog';
@@ -19,6 +19,8 @@ import { ROSTERS, TIER_LIST_SOURCE, favouredOptions, getRoster, rosterTier, type
 import { LEAGUE_REROLL_MULTIPLIER, LIMITS, STAFF_COSTS } from '@/lib/leagueRules';
 import { mustAdvance } from '@/lib/players';
 import PostgamePanel from './PostgamePanel';
+import PlayerPhotoModal from './PlayerPhotoModal';
+import photoStyles from './PlayerPhoto.module.css';
 import FitName from '@/components/FitName';
 
 const SORTED_ROSTERS = [...ROSTERS].sort((a, b) => a.name.localeCompare(b.name));
@@ -92,6 +94,9 @@ export default function TeamDetailsPage({ params }: { params: Promise<{ id: stri
   // si apre subito l'avanzamento e compare il pulsante per tornare alla partita
   const [backTo, setBackTo] = useState<string | null>(null);
   const advanceOpened = useRef(false);
+
+  // Foto del giocatore aperta (vedi PlayerPhotoModal)
+  const [photoPlayer, setPhotoPlayer] = useState<Player | null>(null);
 
   // Level Up State
   const [levelUpPlayer, setLevelUpPlayer] = useState<Player | null>(null);
@@ -584,6 +589,11 @@ export default function TeamDetailsPage({ params }: { params: Promise<{ id: stri
 
   return (
       <div className={styles.page} style={teamAccent}>
+
+        {/* FOTO DEL GIOCATORE (grande per tutti, caricamento per l'admin) */}
+        {photoPlayer && (
+            <PlayerPhotoModal player={photoPlayer} isAdmin={isAdmin} onClose={() => setPhotoPlayer(null)} onSaved={fetchTeamAndSkills} />
+        )}
 
         {/* MODALE DI CELEBRAZIONE SKILL CASUALE */}
         {celebrationSkill && (
@@ -1321,6 +1331,12 @@ export default function TeamDetailsPage({ params }: { params: Promise<{ id: stri
                               </td>
 
                               <td className={styles.playerName}>
+                                {player.photo_url && (
+                                    <button type="button" className={photoStyles.thumb} onClick={() => setPhotoPlayer(player)}
+                                            title={t.photo.open} aria-label={`${t.photo.open}: ${player.name}`}>
+                                      <img src={player.photo_url} alt="" loading="lazy" />
+                                    </button>
+                                )}
                                 {player.name}
                                 {isTrue(player.is_captain) && <span className={`tag ${styles.miniTag}`} title={t.rules.captain}>C</span>}
                                 {mustAdvance(player) && <span className={`tag tag-red ${styles.miniTag}`} title={t.rules.mustAdvanceTitle}>{t.rules.mustAdvance}</span>}
@@ -1394,6 +1410,7 @@ export default function TeamDetailsPage({ params }: { params: Promise<{ id: stri
                                         <span className={styles.trIcon}>{t.rules.tempRetired}</span>
                                       </button>
                                   )}
+                                  <button onClick={() => setPhotoPlayer(player)} className={styles.iconBtn} title={t.photo.open} aria-label={t.photo.open}><Camera size={20} /></button>
                                   <button onClick={() => startEditPlayer(player)} className={styles.iconBtn} title="Edit" aria-label="Edit"><Edit2 size={20} /></button>
                                   <button onClick={() => handleDeletePlayer(player.id, player.name)} disabled={locked} className={`${styles.iconBtn} ${styles.iconDanger}`} title={locked ? t.rules.postgameClosed : t.rules.fire} aria-label={t.rules.fire}><Trash2 size={20} /></button>
                                 </div>

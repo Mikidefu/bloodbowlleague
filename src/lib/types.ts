@@ -71,6 +71,9 @@ export type Player = {
   is_captain: boolean;
   hatreds: string | null;
   lasting_injuries: number;       // Lasting Injury subiti (per Temporarily Retiring)
+  photo_url: string | null;       // foto composta sullo sfondo dello stadio (src/lib/playerPhoto.ts)
+  photo_cutout_url: string | null; // figura scontornata, per cambiare terreno senza ricaricare la foto
+  photo_terrain: string | null;
 };
 
 // GET /api/teams/[id]

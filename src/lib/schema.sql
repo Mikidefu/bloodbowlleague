@@ -82,6 +82,10 @@ CREATE TABLE IF NOT EXISTS players (
     mng_match_id TEXT,                      -- partita in cui ha subito l'infortunio che gli fa saltare la prossima
     is_captain BOOLEAN DEFAULT 0,           -- Team Captain (p. 155)
     hatreds TEXT,                           -- keyword di Hatred (X) ottenute con Getting Even, separate da virgola
+    -- Foto del giocatore (src/lib/playerPhoto.ts): composizione finale, figura scontornata e terreno usato
+    photo_url TEXT,
+    photo_cutout_url TEXT,
+    photo_terrain TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(team_id) REFERENCES teams(id) ON DELETE CASCADE
 );

@@ -12,6 +12,12 @@ const OUT = 'public/art';
 const JOBS = {
   'stadium': { type: 'photo', width: 2400 },
   'texture-parchment': { type: 'photo', width: 1600 },
+  // Sfondi delle foto dei giocatori (src/lib/playerPhoto.ts), uno per terreno
+  'pitch-grass': { type: 'photo', width: 1200 },
+  'pitch-snow': { type: 'photo', width: 1200 },
+  'pitch-desert': { type: 'photo', width: 1200 },
+  'pitch-swamp': { type: 'photo', width: 1200 },
+  'pitch-cavern': { type: 'photo', width: 1200 },
   'logo': { type: 'cutout', height: 700 },
   'trivium': { type: 'cutout', height: 240 },
   'hero-player': { type: 'cutout', height: 1200 },

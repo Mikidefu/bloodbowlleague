@@ -1,4 +1,5 @@
-import { put } from '@vercel/blob';
+import { del, put } from '@vercel/blob';
+import { MAX_PHOTO_BYTES, PHOTO_TYPES } from './playerPhoto';
 
 // SVG escluso di proposito: può contenere script
 const ALLOWED_TYPES: Record<string, string> = {
@@ -27,4 +28,32 @@ export async function uploadTeamLogo(file: File) {
     contentType: file.type,
   });
   return blob.url;
+}
+
+// Foto dei giocatori (src/lib/playerPhoto.ts): composizione finale o figura scontornata
+export async function uploadPlayerPhoto(file: File, kind: 'photo' | 'cutout') {
+  const extension = PHOTO_TYPES[file.type];
+  if (!extension) {
+    throw new UploadError('Player photo must be a WEBP, PNG or JPEG image');
+  }
+  if (file.size > MAX_PHOTO_BYTES) {
+    throw new UploadError('Player photo must be smaller than 3 MB');
+  }
+  const blob = await put(`players/${kind}.${extension}`, file, {
+    access: 'public',
+    addRandomSuffix: true,
+    contentType: file.type,
+  });
+  return blob.url;
+}
+
+// Cancella file non più usati; un errore qui non deve far fallire la richiesta
+export async function deleteUploads(urls: (string | null | undefined)[]) {
+  const targets = urls.filter((url): url is string => !!url && url.includes('.blob.vercel-storage.com/'));
+  if (!targets.length) return;
+  try {
+    await del(targets);
+  } catch (error) {
+    console.warn('Cancellazione file non riuscita:', error);
+  }
 }
