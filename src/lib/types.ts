@@ -254,6 +254,7 @@ export type PlayerLeader = {
   name: string;
   team_name: string;
   primary_color: string | null;
+  team_logo_url?: string | null;
   // Foto del giocatore (composizione sullo stadio) e figura scontornata, se caricate
   photo_url?: string | null;
   photo_cutout_url?: string | null;

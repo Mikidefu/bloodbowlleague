@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { Hand, Send, Skull, Star, Trophy, Target } from 'lucide-react';
+import { Hand, Send, ShieldAlert, Skull, Star, Trophy, Target } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import PageHeader from '@/components/brand/PageHeader';
 import SectionTitle from '@/components/brand/SectionTitle';
@@ -46,6 +46,63 @@ const SHOTS: Record<SortKey, Shot> = {
     cmp: 'full',
     int: 'mid',
 };
+
+type HeroProps = {
+    player: PlayerLeader;
+    value: number;
+    label: string;
+    code: string;
+    icon: ReactNode;
+    shot: Shot;
+    mirror?: boolean;
+};
+
+// Card del capoclassifica, come una grafica sportiva: sfondo neutro a bande, figura con i filtri
+// che esce dal bordo alto, numero enorme con lo stemma ben in vista, nome su una targa chiara.
+// Senza foto, al posto della figura c'è lo stemma della squadra in grande.
+function HeroCard({ player, value, label, code, icon, shot, mirror }: HeroProps) {
+    const figure = player.photo_cutout_url;
+    const logo = player.team_logo_url;
+    return (
+        <div
+            className={`${styles.hero} ${figure ? '' : styles.heroNoPhoto}`}
+            style={{ ['--team' as string]: player.primary_color || 'var(--bb-red)' }}
+        >
+            <div className={`chamfer ${styles.heroCard}`} aria-hidden="true">
+                <span className={styles.heroBands} />
+                {!figure && logo && <img src={logo} alt="" className={styles.heroCrestBig} />}
+            </div>
+
+            {figure && (
+                <div className={`${styles.heroFigure} ${styles[`shot_${shot}`]} ${mirror ? styles.heroMirror : ''}`} aria-hidden="true">
+                    <img src={figure} alt="" />
+                </div>
+            )}
+
+            <div className={styles.heroInfo}>
+                <span className={styles.heroKicker}>
+                    <i className={styles.microBar} aria-hidden="true" />
+                    {`#1 // ${code}`}
+                </span>
+                <span className={styles.heroIcon} aria-hidden="true">{icon}</span>
+
+                <div className={styles.heroBottom}>
+                    <div className={styles.heroStat}>
+                        <strong>{value}</strong>
+                        <span className={styles.heroLabel}>{label}</span>
+                        <span className={`team-crest ${styles.heroCrest}`}>
+                            {logo ? <img src={logo} alt={player.team_name} /> : <ShieldAlert />}
+                        </span>
+                    </div>
+                    <div className={`chamfer ${styles.heroPlate}`}>
+                        <h3 className={styles.heroName}><FitName comfy={9} min={0.45}>{player.name}</FitName></h3>
+                        <span className={styles.heroTeam}>{player.team_name}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
 
 type BoardConfig = {
     players: PlayerLeader[];
@@ -135,51 +192,15 @@ export default function StatsPage() {
 
                         <div className={styles.featureCol}>
                             {leader ? (
-                                <div className={`offset-frame ${styles.featureFrame}`}>
-                                    <div
-                                        className={[
-                                            'chamfer',
-                                            styles.feature,
-                                            leaderFigure ? styles.cinematic : '',
-                                        ].filter(Boolean).join(' ')}
-                                        style={{ ['--team' as string]: leader.primary_color || 'var(--bb-mustard)' }}
-                                    >
-                                        {leaderFigure && (
-                                            <div
-                                                className={`${styles.cine} ${styles[`shot_${shot}`]} ${flip ? styles.cineMirror : ''}`}
-                                                aria-hidden="true"
-                                            >
-                                                {leader.photo_url && (
-                                                    <img src={leader.photo_url} alt="" className={styles.cineBackdrop} />
-                                                )}
-                                                <span className={styles.cineRays} />
-                                                <img src={leaderFigure} alt="" className={styles.cineFigure} />
-                                                <span className={styles.cineGrade} />
-                                                <span className={styles.cineGrain} />
-                                            </div>
-                                        )}
-                                        <span className={styles.featureNumeral} aria-hidden="true">01</span>
-                                        <span className={styles.featureIcon} aria-hidden="true">{icon}</span>
-
-                                        <span className={styles.featureMicro}>
-                                            <i className={styles.microBar} aria-hidden="true" />
-                                            {`#1 // ${code} // Leader`}
-                                        </span>
-
-                                        <div className={styles.featureBody}>
-                                            <span className={styles.featureTeam}>
-                                                <span className={styles.teamSwatch} aria-hidden="true" />
-                                                {leader.team_name}
-                                            </span>
-                                            <h3 className={styles.featureName}><FitName comfy={8} min={0.5}>{leader.name}</FitName></h3>
-                                        </div>
-
-                                        <div className={styles.featureValue}>
-                                            <strong>{sortColumn.value(leader)}</strong>
-                                            <span>{sortColumn.label}</span>
-                                        </div>
-                                    </div>
-                                </div>
+                                <HeroCard
+                                    player={leader}
+                                    value={sortColumn.value(leader)}
+                                    label={sortColumn.label}
+                                    code={code}
+                                    icon={icon}
+                                    shot={shot}
+                                    mirror={flip}
+                                />
                             ) : (
                                 <p className={styles.noData}>NO DATA</p>
                             )}
@@ -200,9 +221,6 @@ export default function StatsPage() {
                                             style={{ ['--team' as string]: p.primary_color || 'var(--bb-slate-500)' }}
                                         >
                                             <span className={styles.rowPos}>{pad(idx + 2)}</span>
-                                            <span className={styles.rowAvatar} aria-hidden="true">
-                                                {p.photo_cutout_url && <img src={p.photo_cutout_url} alt="" loading="lazy" />}
-                                            </span>
                                             <span className={styles.rowText}>
                                                 <span className={styles.rowName}>{p.name}</span>
                                                 <span className={styles.rowTeam}>{p.team_name}</span>

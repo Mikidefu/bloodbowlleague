@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     // Migliori giocatori della stagione per una statistica (solo partite di quella stagione)
     const leaders = (column: string, alias: string) => db.execute({
       sql: `
-        SELECT p.id, p.name, t.name as team_name, t.primary_color,
+        SELECT p.id, p.name, t.name as team_name, t.primary_color, t.logo_url as team_logo_url,
                p.photo_url, p.photo_cutout_url, SUM(s.${column}) as ${alias}
         FROM player_stats s
         JOIN matches m ON m.id = s.match_id AND m.season_id = ?
