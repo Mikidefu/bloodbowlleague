@@ -92,17 +92,17 @@ function FeatureCard({ player, value, label, icon, code, shot, mirror, rank = 1 
                 </span>
 
                 <div className={styles.featureBody}>
-                    <span className={styles.featureTeam}>
-                        <span className={styles.teamSwatch} aria-hidden="true" />
-                        {player.team_name}
-                    </span>
-                    {/* Lo stemma sta dietro al nome, in parte coperto e in trasparenza */}
-                    <div className={styles.featureNameWrap}>
+                    {/* Stemma in alto a sinistra, in trasparenza: il nome lo copre appena (5%) */}
+                    <div className={styles.featureHead}>
                         {logo && <img src={logo} alt="" className={styles.featureLogo} aria-hidden="true" />}
-                        <h3 className={styles.featureName}>
-                            <FitName comfy={rank > 1 ? 6 : 8} min={0.5}>{player.name}</FitName>
-                        </h3>
+                        <span className={styles.featureTeam}>
+                            <span className={styles.teamSwatch} aria-hidden="true" />
+                            {player.team_name}
+                        </span>
                     </div>
+                    <h3 className={styles.featureName}>
+                        <FitName comfy={rank > 1 ? 6 : 8} min={0.5}>{player.name}</FitName>
+                    </h3>
                 </div>
 
                 <div className={styles.featureValue}>

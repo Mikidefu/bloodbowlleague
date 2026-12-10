@@ -623,32 +623,49 @@
 }
 
 /* ================================================================== */
-/*  STEMMA DIETRO AL NOME                                              */
-/*  Il logo della squadra sta dietro l'inizio del nome, in parte       */
-/*  coperto e in trasparenza, come un timbro.                          */
+/*  STEMMA SOPRA IL NOME                                               */
+/*  Il logo della squadra sta in alto a sinistra, accanto al nome      */
+/*  squadra, in trasparenza; il nome del giocatore lo copre appena     */
+/*  (il 5% della sua altezza).                                         */
 /* ================================================================== */
-.featureNameWrap {
-  position: relative;
-  isolation: isolate;
+.featureHead {
+  --logo-h: 6.5rem;
+  --body-gap: 0.7rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.8rem;
+  min-width: 0;
 }
 
 .featureLogo {
-  position: absolute;
+  flex: none;
+  position: relative;
   z-index: -1;
-  left: -1.2rem;
-  top: 50%;
-  height: 10rem;
+  height: var(--logo-h);
   width: auto;
-  max-width: none;
-  translate: 0 -40%;
-  opacity: 0.6;
-  filter: brightness(1.25) saturate(1.05) drop-shadow(0 0 18px rgba(255, 236, 200, 0.18));
+  max-width: 38%;
+  object-fit: contain;
+  object-position: left bottom;
+  margin-left: -0.3rem;
+  margin-bottom: calc(-1 * var(--body-gap) - var(--logo-h) * 0.05);
+  opacity: 0.5;
+  filter: blur(0.6px) saturate(0.85);
+  -webkit-mask-image: radial-gradient(closest-side, #000 68%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 68%, transparent 100%);
   pointer-events: none;
 }
 
+.featureHead .featureTeam {
+  flex: 1 1 auto;
+  padding-bottom: 0.35rem;
+}
+
+.page .featureName {
+  position: relative;
+}
+
 .bandDark .feature:not(.cinematic) .featureLogo {
-  opacity: 0.3;
-  filter: saturate(0.85);
+  opacity: 0.32;
 }
 
 /* ================================================================== */
@@ -749,9 +766,10 @@
     0 0 20px rgba(0, 0, 0, 0.85);
 }
 
-.featureSmall .featureLogo {
-  left: -0.7rem;
-  height: 6.4rem;
+.featureSmall .featureHead {
+  --logo-h: 3.6rem;
+  --body-gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .featureSmall .featureValue {
@@ -1056,8 +1074,9 @@
     font-size: 1.15rem;
   }
 
-  .featureSmall .featureLogo {
-    height: 4.2rem;
+  .featureSmall .featureHead {
+    --logo-h: 2.6rem;
+    gap: 0.35rem;
   }
 
   .featureSmall .featureValue strong {
@@ -1073,8 +1092,8 @@
     max-width: none;
   }
 
-  .featureLogo {
-    height: 7rem;
+  .featureHead {
+    --logo-h: 5rem;
   }
 
   .rowsHead,
