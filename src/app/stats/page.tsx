@@ -35,6 +35,18 @@ const STAT_COLUMNS: { key: SortKey; label: string; value: (p: PlayerLeader) => n
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+// Inquadratura della figura del capoclassifica: ogni classifica ha la sua "posa"
+// (figura intera, piano americano o primo piano), così le fasce non si ripetono
+type Shot = 'full' | 'mid' | 'close';
+const SHOTS: Record<SortKey, Shot> = {
+    td: 'full',
+    cas: 'close',
+    mvp: 'mid',
+    spp: 'close',
+    cmp: 'full',
+    int: 'mid',
+};
+
 type BoardConfig = {
     players: PlayerLeader[];
     sortKey: SortKey;
@@ -83,7 +95,10 @@ export default function StatsPage() {
         const leader = players[0];
         const chasers = players.slice(1);
         const isLight = tone === 'light';
-        const showArt = withArt && hasStarArt;
+        const leaderFigure = leader?.photo_cutout_url || null;
+        // Se il capoclassifica ha la sua figura, è lui il protagonista: niente illustrazione generica
+        const showArt = withArt && hasStarArt && !leaderFigure;
+        const shot = SHOTS[sortKey];
 
         return (
             <section
@@ -122,9 +137,27 @@ export default function StatsPage() {
                             {leader ? (
                                 <div className={`offset-frame ${styles.featureFrame}`}>
                                     <div
-                                        className={`chamfer ${styles.feature}`}
+                                        className={[
+                                            'chamfer',
+                                            styles.feature,
+                                            leaderFigure ? styles.cinematic : '',
+                                        ].filter(Boolean).join(' ')}
                                         style={{ ['--team' as string]: leader.primary_color || 'var(--bb-mustard)' }}
                                     >
+                                        {leaderFigure && (
+                                            <div
+                                                className={`${styles.cine} ${styles[`shot_${shot}`]} ${flip ? styles.cineMirror : ''}`}
+                                                aria-hidden="true"
+                                            >
+                                                {leader.photo_url && (
+                                                    <img src={leader.photo_url} alt="" className={styles.cineBackdrop} />
+                                                )}
+                                                <span className={styles.cineRays} />
+                                                <img src={leaderFigure} alt="" className={styles.cineFigure} />
+                                                <span className={styles.cineGrade} />
+                                                <span className={styles.cineGrain} />
+                                            </div>
+                                        )}
                                         <span className={styles.featureNumeral} aria-hidden="true">01</span>
                                         <span className={styles.featureIcon} aria-hidden="true">{icon}</span>
 
@@ -167,6 +200,9 @@ export default function StatsPage() {
                                             style={{ ['--team' as string]: p.primary_color || 'var(--bb-slate-500)' }}
                                         >
                                             <span className={styles.rowPos}>{pad(idx + 2)}</span>
+                                            <span className={styles.rowAvatar} aria-hidden="true">
+                                                {p.photo_cutout_url && <img src={p.photo_cutout_url} alt="" loading="lazy" />}
+                                            </span>
                                             <span className={styles.rowText}>
                                                 <span className={styles.rowName}>{p.name}</span>
                                                 <span className={styles.rowTeam}>{p.team_name}</span>
