@@ -207,14 +207,15 @@
 
 /* ================================================================== */
 /*  CAPOCLASSIFICA: CARD DA GRAFICA SPORTIVA                           */
-/*  Sfondo neutro a bande, figura con i filtri che esce dal bordo      */
-/*  alto, numero enorme, stemma in evidenza, nome su targa chiara.     */
+/*  Fondo scuro con doppio filo ottone, figura con i filtri che esce   */
+/*  dal bordo alto, numero enorme, targa in fondo con lo stemma in un  */
+/*  riquadro sfalsato nell'angolo (mai sopra la foto).                 */
 /* ================================================================== */
 .hero {
   position: relative;
   isolation: isolate;
   height: calc(100% - 3.2rem);
-  min-height: 540px;
+  min-height: 560px;
   margin-top: 3.2rem;
   color: #fff6e6;
 }
@@ -227,45 +228,51 @@
   z-index: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 70% 55% at 60% 32%, color-mix(in srgb, var(--team) 50%, transparent), transparent 72%),
-    linear-gradient(165deg, #262a31 0%, #16181d 55%, #0d0e12 100%);
-  box-shadow: inset 0 0 0 2px rgba(217, 178, 104, 0.55), var(--shadow-deep);
+    radial-gradient(ellipse 70% 50% at 58% 30%, color-mix(in srgb, var(--team) 45%, transparent), transparent 70%),
+    radial-gradient(ellipse 120% 55% at 50% 0%, rgba(255, 238, 205, 0.1), transparent 62%),
+    linear-gradient(165deg, #23262d 0%, #15171c 55%, #0b0c0f 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(217, 178, 104, 0.7),
+    inset 0 0 0 6px rgba(11, 12, 15, 0.9),
+    inset 0 0 0 7px rgba(217, 178, 104, 0.28),
+    var(--shadow-deep);
 }
 
-/* Bande diagonali e grana, come nelle grafiche delle classifiche */
+/* Bande morbide, righine sottili e grana */
 .heroBands {
   position: absolute;
   inset: 0;
   background:
     linear-gradient(118deg,
-      transparent 0 16%, rgba(255, 255, 255, 0.05) 16% 29%, transparent 29% 50%,
-      rgba(0, 0, 0, 0.3) 50% 64%, transparent 64% 80%, rgba(255, 255, 255, 0.04) 80% 88%, transparent 88%),
+      transparent 0 18%, rgba(255, 255, 255, 0.035) 18% 30%, transparent 30% 52%,
+      rgba(0, 0, 0, 0.28) 52% 66%, transparent 66%),
+    repeating-linear-gradient(118deg, transparent 0 9px, rgba(255, 255, 255, 0.018) 9px 10px),
     var(--tex-grain);
-  background-size: cover, 200px;
+  background-size: cover, auto, 200px;
 }
 
-/* Base nel colore squadra sotto il numero e la targa */
+/* Scuro in basso, dove stanno numero e targa */
 .heroCard::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 42%;
-  background: linear-gradient(0deg, color-mix(in srgb, var(--team) 45%, #0d0e12) 0%, transparent 100%);
+  height: 48%;
+  background: linear-gradient(0deg, rgba(8, 9, 11, 0.92) 0%, rgba(8, 9, 11, 0.5) 45%, transparent 100%);
 }
 
-/* La figura: esce solo dal bordo alto e sfuma sopra al numero */
+/* La figura: esce solo dal bordo alto e sfuma prima della targa */
 .heroFigure {
   position: absolute;
   z-index: 1;
   left: 0;
   right: 0;
   top: -12%;
-  bottom: 24%;
+  bottom: 21%;
   clip-path: inset(-40% 0 0 0);
-  -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
   pointer-events: none;
   animation: bb-hero-in 0.9s var(--ease-out) backwards 0.2s;
 }
@@ -277,7 +284,7 @@
   }
 }
 
-/* Filtri: contrasto e colori più pieni, filo di luce chiara, alone nel colore squadra, ombra */
+/* Filtri: contrasto e colori più pieni, filo di luce chiara, alone leggero, ombra */
 .heroFigure img {
   position: absolute;
   left: 50%;
@@ -293,7 +300,17 @@
     drop-shadow(0 18px 20px rgba(0, 0, 0, 0.6));
 }
 
-/* Pose: figura intera, dal ginocchio in su, mezzo busto */
+/* Pose: figura intera, dal ginocchio in su, mezzo busto.
+   La figura intera entra sempre tutta, anche se la card è alta e stretta */
+.shot_full img {
+  left: 0;
+  width: 100%;
+  height: 100%;
+  translate: 0 0;
+  object-fit: contain;
+  object-position: 54% 100%;
+}
+
 .shot_mid img {
   height: 150%;
   bottom: -50%;
@@ -316,7 +333,7 @@
   left: 50%;
   top: 7%;
   width: 80%;
-  height: 52%;
+  height: 50%;
   translate: -50% 0;
   object-fit: contain;
   filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.6));
@@ -328,35 +345,7 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  padding: 1.4rem 1.5rem 1.5rem 1.6rem;
-}
-
-.heroKicker {
-  display: flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 0.6rem;
-  max-width: calc(100% - 4.5rem);
-  padding: 0.4rem 0.75rem 0.4rem 0.6rem;
-  background: rgba(13, 14, 18, 0.78);
-  font-family: var(--font-data);
-  font-stretch: 80%;
-  font-weight: 800;
-  font-size: 0.78rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--bb-mustard);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-}
-
-.microBar {
-  flex: none;
-  width: 26px;
-  height: 6px;
-  background:
-    linear-gradient(var(--bb-red), var(--bb-red)) 0 0 / 6px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 10px 0 / 6px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) 20px 0 / 6px 6px no-repeat;
+  padding: 1.4rem 1.5rem 0 1.6rem;
 }
 
 .heroIcon {
@@ -377,96 +366,156 @@
   height: 24px;
 }
 
+/* Parte bassa: il numero in oro, un filo ottone con rombo, poi la targa nera a tutta larghezza */
 .heroBottom {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  margin-top: auto;
+  margin: auto -1.5rem 0 -1.6rem;
 }
 
-/* Numero enorme e stemma della squadra ben in vista accanto */
 .heroStat {
   display: flex;
   align-items: flex-end;
   gap: 0.6rem;
+  padding: 0 1.6rem 0.9rem;
 }
 
+/* Lo stesso oro dei valori nel resto del sito, con un contorno scuro che lo stacca dalla figura */
 .heroStat strong {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 900;
   font-size: clamp(6.5rem, 10vw, 9.5rem);
-  line-height: 0.76;
-  padding-right: 0.06em;
-  color: #fff;
-  text-shadow:
-    5px 6px 0 rgba(0, 0, 0, 0.55),
-    0 0 28px rgba(0, 0, 0, 0.5);
+  line-height: 0.78;
+  padding-right: 0.08em;
+  background: var(--bb-gold-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 0 1px rgba(40, 22, 4, 0.9))
+    drop-shadow(3px 4px 0 rgba(10, 8, 6, 0.7))
+    drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
 }
 
+/* Unità del valore: maiuscoletto ottone tra due fili */
 .heroLabel {
-  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.55rem;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: 1.7rem;
-  letter-spacing: 0.14em;
+  font-size: 1.35rem;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  color: #e7c57e;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
 }
 
-.heroCrest {
-  --crest-pop: 1.55;
+.heroLabel::before {
+  content: '';
+  width: 22px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #d9b268);
+}
+
+/* Filo ottone che sfuma ai lati, con un rombo al centro */
+.heroRule {
+  position: relative;
+  height: 2px;
+  margin: 0 1.6rem 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(217, 178, 104, 0.9) 18%, rgba(247, 226, 171, 1) 50%, rgba(217, 178, 104, 0.9) 82%, transparent 100%);
+}
+
+.heroRule::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background: var(--bb-brass);
+  box-shadow: 0 0 0 3px #0b0c0f;
+}
+
+/* Targa nera lucida con profili ottone; angolo basso destro tagliato come la card */
+.heroPlate {
+  display: flex;
+  align-items: stretch;
+  min-height: 108px;
+  margin-top: 0.9rem;
+  color: #fff6e6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 42%),
+    linear-gradient(180deg, #1e2128 0%, #111317 60%, #0b0c0f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(247, 226, 171, 0.9),
+    inset 0 2px 0 rgba(141, 104, 49, 0.9),
+    inset 0 -1px 0 rgba(217, 178, 104, 0.35);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
+}
+
+/* Riquadro sfalsato nell'angolo: blocco nel colore squadra a righe oblique con il lato
+   inclinato, e una sua copia scura spostata a destra che fa da ombra */
+.heroCorner {
+  --shape: polygon(0 0, 100% 0, 80% 100%, 0 100%);
+  position: relative;
   flex: none;
-  width: 118px;
-  height: 118px;
-  margin-left: auto;
-  margin-right: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 138px;
+  padding-right: 22px;
 }
 
-/* Medaglione scuro con bordo ottone: lo stemma si legge anche sopra la figura */
-.heroCrest::before {
+.heroCorner::before,
+.heroCorner::after {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #252932 0%, #111317 70%);
-  box-shadow:
-    0 0 0 3px #d9b268,
-    0 0 0 6px rgba(13, 14, 18, 0.6),
-    0 10px 20px rgba(0, 0, 0, 0.55);
+  clip-path: var(--shape);
 }
 
-.heroCrest > img,
-.heroCrest > svg {
+.heroCorner::before {
+  translate: 9px 0;
+  background: linear-gradient(180deg, #f7e2ab, #8d6831);
+  opacity: 0.8;
+}
+
+.heroCorner::after {
+  background:
+    repeating-linear-gradient(115deg, transparent 0 16px, rgba(255, 255, 255, 0.08) 16px 18px),
+    linear-gradient(160deg, color-mix(in srgb, var(--team) 92%, #fff 8%), color-mix(in srgb, var(--team) 76%, #000 24%));
+}
+
+.heroCrest {
+  --crest-pop: 1.7;
   z-index: 1;
+  width: 84px;
+  height: 84px;
 }
 
 .heroCrest > img {
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
 }
 
 .heroCrest > svg {
   position: relative;
-  width: 56px;
-  height: 56px;
-  color: var(--team);
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+  width: 48px;
+  height: 48px;
+  color: rgba(255, 246, 230, 0.9);
 }
 
-.heroNoPhoto .heroCrest {
-  display: none;
-}
-
-/* Targa chiara con il nome, barra nel colore squadra */
-.heroPlate {
-  --cut: 14px;
+.heroPlateText {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.75rem 1rem 0.8rem 1.4rem;
-  background: #fff6e6;
-  color: var(--bb-ink);
-  box-shadow: inset 8px 0 0 var(--team);
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.8rem 0.6rem 0.9rem 1.3rem;
 }
 
 .page .heroName {
@@ -474,21 +523,163 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 900;
-  font-size: clamp(2.3rem, 3.6vw, 3.3rem);
+  font-size: clamp(2.2rem, 3.4vw, 3.1rem);
   line-height: 0.88;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  color: var(--bb-ink);
+  color: #fff6e6;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
   overflow-wrap: break-word;
 }
 
+/* Nome squadra in ottone, con un filo nel colore squadra davanti */
 .heroTeam {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--font-data);
   font-stretch: 80%;
   font-weight: 800;
-  font-size: 0.8rem;
-  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--bb-ink-soft);
+  color: #d9b268;
+}
+
+.heroTeam::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 3px;
+  background: var(--team);
+  box-shadow: 0 0 0 1px rgba(217, 178, 104, 0.5);
+}
+
+/* Medaglione esagonale ottone con il primo posto */
+.heroRank {
+  flex: none;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 60px;
+  margin-right: 2.1rem;
+  padding-right: 0.1em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 2rem;
+  line-height: 1;
+  color: #2a1a05;
+  background: var(--bb-brass);
+  clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+
+/* ================================================================== */
+/*  SECONDO E TERZO: la stessa card, in piccolo, affiancate             */
+/* ================================================================== */
+.podium {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.6rem;
+}
+
+.heroSmall {
+  height: auto;
+  min-height: 340px;
+  margin-top: 2.4rem;
+}
+
+.heroSmall .heroCard {
+  --cut: 18px;
+}
+
+.heroSmall .heroInfo {
+  padding: 0.9rem 0.9rem 0 1rem;
+}
+
+.heroSmall .heroBottom {
+  margin: auto -0.9rem 0 -1rem;
+}
+
+.heroSmall .heroStat {
+  gap: 0.4rem;
+  padding: 0 1rem 0.6rem;
+}
+
+.heroSmall .heroStat strong {
+  font-size: 4.4rem;
+}
+
+.heroSmall .heroLabel {
+  margin-bottom: 0.3rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.2em;
+}
+
+.heroSmall .heroLabel::before {
+  width: 14px;
+}
+
+.heroSmall .heroRule {
+  margin: 0 1rem;
+}
+
+.heroSmall .heroRule::after {
+  width: 7px;
+  height: 7px;
+}
+
+.heroSmall .heroPlate {
+  min-height: 74px;
+  margin-top: 0.6rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
+}
+
+.heroSmall .heroCorner {
+  width: 78px;
+  padding-right: 14px;
+}
+
+.heroSmall .heroCorner::before {
+  translate: 6px 0;
+}
+
+.heroSmall .heroCrest {
+  width: 48px;
+  height: 48px;
+}
+
+.heroSmall .heroPlateText {
+  gap: 0.25rem;
+  padding: 0.5rem 0.3rem 0.55rem 0.8rem;
+}
+
+.page .heroSmall .heroName {
+  font-size: 1.45rem;
+}
+
+.heroSmall .heroTeam {
+  gap: 0.4rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+}
+
+.heroSmall .heroTeam::before {
+  width: 12px;
+}
+
+/* Nelle card piccole la posizione sta in alto a sinistra, così la targa resta tutta al nome */
+.heroRankTop {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.9rem;
+  width: 40px;
+  height: 44px;
+  margin: 0;
+  font-size: 1.45rem;
 }
 
 /* ================================================================== */
@@ -662,18 +853,12 @@
 
   .hero {
     height: auto;
-    min-height: 470px;
+    min-height: 480px;
     margin-top: 2.6rem;
   }
 
   .heroInfo {
-    padding: 1.1rem 1.1rem 1.2rem 1.2rem;
-  }
-
-  .heroKicker {
-    max-width: calc(100% - 3.5rem);
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
+    padding: 1.1rem 1.1rem 0 1.2rem;
   }
 
   .heroIcon {
@@ -683,21 +868,89 @@
     height: 44px;
   }
 
+  .heroBottom {
+    margin: auto -1.1rem 0 -1.2rem;
+  }
+
+  .heroStat {
+    padding: 0 1.2rem 0.7rem;
+  }
+
+  .heroRule {
+    margin: 0 1.2rem;
+  }
+
+  /* Su telefono la targa è stretta: il medaglione lascia tutto lo spazio al nome */
+  .heroRank {
+    display: none;
+  }
+
+  .heroRankTop {
+    display: grid;
+    width: 32px;
+    height: 36px;
+    font-size: 1.15rem;
+  }
+
+  .heroTeam {
+    letter-spacing: 0.12em;
+  }
+
   .heroStat strong {
     font-size: 6rem;
   }
 
   .heroLabel {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
+  }
+
+  .heroPlate {
+    min-height: 84px;
+  }
+
+  .heroCorner {
+    width: 100px;
+    padding-right: 16px;
   }
 
   .heroCrest {
-    width: 88px;
-    height: 88px;
+    width: 62px;
+    height: 62px;
+  }
+
+  .heroPlateText {
+    padding: 0.6rem 1.8rem 0.7rem 0.9rem;
   }
 
   .page .heroName {
-    font-size: 2.2rem;
+    font-size: 2rem;
+  }
+
+  .podium {
+    gap: 0.6rem;
+  }
+
+  .heroSmall {
+    min-height: 270px;
+    margin-top: 1.8rem;
+  }
+
+  .heroSmall .heroStat strong {
+    font-size: 3.4rem;
+  }
+
+  .heroSmall .heroLabel::before,
+  .heroSmall .heroCorner,
+  .heroSmall .heroTeam {
+    display: none;
+  }
+
+  .heroSmall .heroPlateText {
+    padding: 0.5rem 1.2rem 0.55rem 0.7rem;
+  }
+
+  .page .heroSmall .heroName {
+    font-size: 1.15rem;
   }
 
   .rowsHead,

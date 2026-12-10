@@ -51,21 +51,22 @@ type HeroProps = {
     player: PlayerLeader;
     value: number;
     label: string;
-    code: string;
     icon: ReactNode;
     shot: Shot;
     mirror?: boolean;
+    // Posizione in classifica: il primo ha la card grande, secondo e terzo quella piccola
+    rank?: number;
 };
 
 // Card del capoclassifica, come una grafica sportiva: sfondo neutro a bande, figura con i filtri
 // che esce dal bordo alto, numero enorme con lo stemma ben in vista, nome su una targa chiara.
 // Senza foto, al posto della figura c'è lo stemma della squadra in grande.
-function HeroCard({ player, value, label, code, icon, shot, mirror }: HeroProps) {
+function HeroCard({ player, value, label, icon, shot, mirror, rank = 1 }: HeroProps) {
     const figure = player.photo_cutout_url;
     const logo = player.team_logo_url;
     return (
         <div
-            className={`${styles.hero} ${figure ? '' : styles.heroNoPhoto}`}
+            className={[styles.hero, rank > 1 ? styles.heroSmall : '', figure ? '' : styles.heroNoPhoto].filter(Boolean).join(' ')}
             style={{ ['--team' as string]: player.primary_color || 'var(--bb-red)' }}
         >
             <div className={`chamfer ${styles.heroCard}`} aria-hidden="true">
@@ -80,23 +81,28 @@ function HeroCard({ player, value, label, code, icon, shot, mirror }: HeroProps)
             )}
 
             <div className={styles.heroInfo}>
-                <span className={styles.heroKicker}>
-                    <i className={styles.microBar} aria-hidden="true" />
-                    {`#1 // ${code}`}
-                </span>
-                <span className={styles.heroIcon} aria-hidden="true">{icon}</span>
+                {rank === 1
+                    ? <span className={styles.heroIcon} aria-hidden="true">{icon}</span>
+                    : <span className={`${styles.heroRank} ${styles.heroRankTop}`} aria-label={`${rank}°`}>{rank}</span>}
 
                 <div className={styles.heroBottom}>
                     <div className={styles.heroStat}>
                         <strong>{value}</strong>
                         <span className={styles.heroLabel}>{label}</span>
-                        <span className={`team-crest ${styles.heroCrest}`}>
-                            {logo ? <img src={logo} alt={player.team_name} /> : <ShieldAlert />}
-                        </span>
                     </div>
-                    <div className={`chamfer ${styles.heroPlate}`}>
-                        <h3 className={styles.heroName}><FitName comfy={9} min={0.45}>{player.name}</FitName></h3>
-                        <span className={styles.heroTeam}>{player.team_name}</span>
+                    <span className={styles.heroRule} aria-hidden="true" />
+                    {/* Targa in fondo alla card: riquadro sfalsato con lo stemma nell'angolo, poi il nome */}
+                    <div className={styles.heroPlate}>
+                        <span className={styles.heroCorner}>
+                            <span className={`team-crest ${styles.heroCrest}`}>
+                                {logo ? <img src={logo} alt={player.team_name} /> : <ShieldAlert />}
+                            </span>
+                        </span>
+                        <span className={styles.heroPlateText}>
+                            <h3 className={styles.heroName}><FitName comfy={rank > 1 ? 6 : 9} min={0.4}>{player.name}</FitName></h3>
+                            <span className={styles.heroTeam}>{player.team_name}</span>
+                        </span>
+                        {rank === 1 && <span className={styles.heroRank} aria-label="1°">1</span>}
                     </div>
                 </div>
             </div>
@@ -150,7 +156,9 @@ export default function StatsPage() {
     const renderBoard = ({ players, sortKey, title, icon, index, code, ghost, tone, flip, withArt }: BoardConfig) => {
         const sortColumn = STAT_COLUMNS.find(c => c.key === sortKey)!;
         const leader = players[0];
-        const chasers = players.slice(1);
+        // Secondo e terzo hanno la loro card con la foto, più piccola; dal quarto in giù le righe
+        const podium = players.slice(1, 3);
+        const chasers = players.slice(3);
         const isLight = tone === 'light';
         const leaderFigure = leader?.photo_cutout_url || null;
         // Se il capoclassifica ha la sua figura, è lui il protagonista: niente illustrazione generica
@@ -196,7 +204,6 @@ export default function StatsPage() {
                                     player={leader}
                                     value={sortColumn.value(leader)}
                                     label={sortColumn.label}
-                                    code={code}
                                     icon={icon}
                                     shot={shot}
                                     mirror={flip}
@@ -207,20 +214,38 @@ export default function StatsPage() {
                         </div>
 
                         <div className={styles.rowsCol}>
-                            <div className={styles.rowsHead} aria-hidden="true">
-                                <span>#</span>
-                                <span>{t.stats.thPlayer}</span>
-                                <span>{sortColumn.label}</span>
-                            </div>
+                            {podium.length > 0 && (
+                                <div className={styles.podium}>
+                                    {podium.map((p, idx) => (
+                                        <HeroCard
+                                            key={p.id}
+                                            player={p}
+                                            value={sortColumn.value(p)}
+                                            label={sortColumn.label}
+                                            icon={icon}
+                                            shot={shot}
+                                            mirror={flip}
+                                            rank={idx + 2}
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                            {chasers.length > 0 && (
+                                <div className={styles.rowsHead} aria-hidden="true">
+                                    <span>#</span>
+                                    <span>{t.stats.thPlayer}</span>
+                                    <span>{sortColumn.label}</span>
+                                </div>
+                            )}
                             {chasers.length > 0 ? (
-                                <ol className={styles.rows} start={2}>
+                                <ol className={styles.rows} start={4}>
                                     {chasers.map((p, idx) => (
                                         <li
                                             key={p.id}
                                             className={`chamfer ${styles.row}`}
                                             style={{ ['--team' as string]: p.primary_color || 'var(--bb-slate-500)' }}
                                         >
-                                            <span className={styles.rowPos}>{pad(idx + 2)}</span>
+                                            <span className={styles.rowPos}>{pad(idx + 4)}</span>
                                             <span className={styles.rowText}>
                                                 <span className={styles.rowName}>{p.name}</span>
                                                 <span className={styles.rowTeam}>{p.team_name}</span>
@@ -229,7 +254,7 @@ export default function StatsPage() {
                                         </li>
                                     ))}
                                 </ol>
-                            ) : (
+                            ) : podium.length === 0 && (
                                 <p className={styles.noData}>NO DATA</p>
                             )}
                         </div>
