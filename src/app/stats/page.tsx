@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { Hand, Send, ShieldAlert, Skull, Star, Trophy, Target } from 'lucide-react';
+import { Hand, Send, Skull, Star, Trophy, Target } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import PageHeader from '@/components/brand/PageHeader';
 import SectionTitle from '@/components/brand/SectionTitle';
@@ -47,63 +47,67 @@ const SHOTS: Record<SortKey, Shot> = {
     int: 'mid',
 };
 
-type HeroProps = {
+type FeatureProps = {
     player: PlayerLeader;
     value: number;
     label: string;
     icon: ReactNode;
+    code: string;
     shot: Shot;
     mirror?: boolean;
     // Posizione in classifica: il primo ha la card grande, secondo e terzo quella piccola
     rank?: number;
 };
 
-// Card del capoclassifica, come una grafica sportiva: sfondo neutro a bande, figura con i filtri
-// che esce dal bordo alto, numero enorme con lo stemma ben in vista, nome su una targa chiara.
-// Senza foto, al posto della figura c'è lo stemma della squadra in grande.
-function HeroCard({ player, value, label, icon, shot, mirror, rank = 1 }: HeroProps) {
-    const figure = player.photo_cutout_url;
+// Card del podio: la foto del giocatore sul suo stadio fa da sfondo, sfocata e scurita,
+// con la figura scontornata davanti; il numero del posto grande a contorno, il nome enorme
+// con lo stemma della squadra dietro in trasparenza, il valore in oro.
+function FeatureCard({ player, value, label, icon, code, shot, mirror, rank = 1 }: FeatureProps) {
+    const figure = player.photo_cutout_url || null;
     const logo = player.team_logo_url;
     return (
-        <div
-            className={[styles.hero, rank > 1 ? styles.heroSmall : '', figure ? '' : styles.heroNoPhoto].filter(Boolean).join(' ')}
-            style={{ ['--team' as string]: player.primary_color || 'var(--bb-red)' }}
-        >
-            <div className={`chamfer ${styles.heroCard}`} aria-hidden="true">
-                <span className={styles.heroBands} />
-                {!figure && logo && <img src={logo} alt="" className={styles.heroCrestBig} />}
-            </div>
+        <div className={`offset-frame ${styles.featureFrame} ${rank > 1 ? styles.featureSmall : ''}`}>
+            <div
+                className={['chamfer', styles.feature, figure ? styles.cinematic : ''].filter(Boolean).join(' ')}
+                style={{ ['--team' as string]: player.primary_color || 'var(--bb-mustard)' }}
+            >
+                {figure && (
+                    <div
+                        className={`${styles.cine} ${styles[`shot_${shot}`]} ${mirror ? styles.cineMirror : ''}`}
+                        aria-hidden="true"
+                    >
+                        {player.photo_url && <img src={player.photo_url} alt="" className={styles.cineBackdrop} />}
+                        <span className={styles.cineRays} />
+                        <img src={figure} alt="" className={styles.cineFigure} />
+                        <span className={styles.cineGrade} />
+                        <span className={styles.cineGrain} />
+                    </div>
+                )}
+                <span className={styles.featureNumeral} aria-hidden="true">{pad(rank)}</span>
+                <span className={styles.featureIcon} aria-hidden="true">{icon}</span>
 
-            {figure && (
-                <div className={`${styles.heroFigure} ${styles[`shot_${shot}`]} ${mirror ? styles.heroMirror : ''}`} aria-hidden="true">
-                    <img src={figure} alt="" />
+                <span className={styles.featureMicro}>
+                    <i className={styles.microBar} aria-hidden="true" />
+                    {rank === 1 ? `#1 // ${code} // Leader` : `#${rank} // ${code}`}
+                </span>
+
+                <div className={styles.featureBody}>
+                    <span className={styles.featureTeam}>
+                        <span className={styles.teamSwatch} aria-hidden="true" />
+                        {player.team_name}
+                    </span>
+                    {/* Lo stemma sta dietro al nome, in parte coperto e in trasparenza */}
+                    <div className={styles.featureNameWrap}>
+                        {logo && <img src={logo} alt="" className={styles.featureLogo} aria-hidden="true" />}
+                        <h3 className={styles.featureName}>
+                            <FitName comfy={rank > 1 ? 6 : 8} min={0.5}>{player.name}</FitName>
+                        </h3>
+                    </div>
                 </div>
-            )}
 
-            <div className={styles.heroInfo}>
-                {rank === 1
-                    ? <span className={styles.heroIcon} aria-hidden="true">{icon}</span>
-                    : <span className={`${styles.heroRank} ${styles.heroRankTop}`} aria-label={`${rank}°`}>{rank}</span>}
-
-                <div className={styles.heroBottom}>
-                    <div className={styles.heroStat}>
-                        <strong>{value}</strong>
-                        <span className={styles.heroLabel}>{label}</span>
-                    </div>
-                    <span className={styles.heroRule} aria-hidden="true" />
-                    {/* Targa in fondo alla card: riquadro sfalsato con lo stemma nell'angolo, poi il nome */}
-                    <div className={styles.heroPlate}>
-                        <span className={styles.heroCorner}>
-                            <span className={`team-crest ${styles.heroCrest}`}>
-                                {logo ? <img src={logo} alt={player.team_name} /> : <ShieldAlert />}
-                            </span>
-                        </span>
-                        <span className={styles.heroPlateText}>
-                            <h3 className={styles.heroName}><FitName comfy={rank > 1 ? 6 : 9} min={0.4}>{player.name}</FitName></h3>
-                            <span className={styles.heroTeam}>{player.team_name}</span>
-                        </span>
-                        {rank === 1 && <span className={styles.heroRank} aria-label="1°">1</span>}
-                    </div>
+                <div className={styles.featureValue}>
+                    <strong>{value}</strong>
+                    <span>{label}</span>
                 </div>
             </div>
         </div>
@@ -200,11 +204,12 @@ export default function StatsPage() {
 
                         <div className={styles.featureCol}>
                             {leader ? (
-                                <HeroCard
+                                <FeatureCard
                                     player={leader}
                                     value={sortColumn.value(leader)}
                                     label={sortColumn.label}
                                     icon={icon}
+                                    code={code}
                                     shot={shot}
                                     mirror={flip}
                                 />
@@ -217,12 +222,13 @@ export default function StatsPage() {
                             {podium.length > 0 && (
                                 <div className={styles.podium}>
                                     {podium.map((p, idx) => (
-                                        <HeroCard
+                                        <FeatureCard
                                             key={p.id}
                                             player={p}
                                             value={sortColumn.value(p)}
                                             label={sortColumn.label}
                                             icon={icon}
+                                            code={code}
                                             shot={shot}
                                             mirror={flip}
                                             rank={idx + 2}
