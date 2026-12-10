@@ -983,9 +983,28 @@
   }
 
   .heroSmall .heroLabel::before,
-  .heroSmall .heroCorner,
-  .heroSmall .heroTeam {
+  .heroSmall .heroCorner {
     display: none;
+  }
+
+  /* Senza lo stemma, la squadra resta scritta sotto il nome, su due righe al massimo */
+  .heroSmall .heroTeam {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    padding-top: 0.3rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+  }
+
+  .heroSmall .heroTeam::before {
+    display: inline-block;
+    width: 9px;
+    height: 5px;
+    margin-right: 0.35rem;
+    vertical-align: 1px;
   }
 
   .heroSmall .heroPlateText {
