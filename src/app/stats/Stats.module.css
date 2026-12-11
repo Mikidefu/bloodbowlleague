@@ -372,15 +372,6 @@
   color: var(--bb-ink-soft);
 }
 
-.teamSwatch {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  background: var(--team);
-  box-shadow: 0 0 0 2px #d9b268;
-  transform: rotate(45deg);
-}
-
 .page .featureName {
   margin: 0;
   font-family: var(--font-display);
@@ -747,12 +738,6 @@
   gap: 0.45rem;
   font-size: 0.7rem;
   letter-spacing: 0.1em;
-}
-
-.featureSmall .teamSwatch {
-  width: 10px;
-  height: 10px;
-  box-shadow: 0 0 0 1.5px #d9b268;
 }
 
 .page .featureSmall .featureName {

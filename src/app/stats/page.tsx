@@ -96,7 +96,6 @@ function FeatureCard({ player, value, label, icon, code, shot, mirror, rank = 1 
                     <div className={styles.featureHead}>
                         {logo && <img src={logo} alt="" className={styles.featureLogo} aria-hidden="true" />}
                         <span className={styles.featureTeam}>
-                            <span className={styles.teamSwatch} aria-hidden="true" />
                             {player.team_name}
                         </span>
                     </div>
